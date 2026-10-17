@@ -754,6 +754,13 @@
         }
     }
 
+    // "Auto" is this plugin's word for a quality it could not read. To SkyStream, quality
+    // "Auto" means an HLS stream that adapts its quality, and a file sent with it would rank
+    // as one, so a file whose quality is unknown is sent with none.
+    function streamQuality(quality) {
+        return quality && quality !== "Auto" ? quality : undefined;
+    }
+
     async function loadStreams(dataStr, cb) {
         try {
             const sources = parseSources(dataStr);
@@ -770,7 +777,7 @@
                         return new StreamResult({
                             url: l.url,
                             source: sourceName,
-                            quality: l.quality || q,
+                            quality: streamQuality(l.quality || q),
                             headers: CommonHeaders
                         });
                     });
@@ -779,7 +786,7 @@
                     new StreamResult({
                         url: u,
                         source: q.includes("p") || q === "4K" ? q : `${q} Source`,
-                        quality: q,
+                        quality: streamQuality(q),
                         headers: CommonHeaders
                     })
                 ];
